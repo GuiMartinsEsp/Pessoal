@@ -200,7 +200,7 @@ h2 span{flex:1}
 .fab svg.i{width:28px;height:28px;stroke-width:2.6}
 .toast{position:fixed;left:50%;bottom:calc(170px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;font-weight:800;font-size:14.5px;display:flex;gap:12px;align-items:center;z-index:20;max-width:calc(100% - 32px)}
 .toast button{color:var(--sun);font-weight:900;min-height:32px}
-.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(440px,calc(100% - 28px));background:var(--card);border:1.5px solid var(--line);border-radius:26px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:6px;gap:4px;z-index:6;box-shadow:0 8px 26px rgb(60 40 25/.16)}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(460px,calc(100% - 24px));background:var(--card);border:1.5px solid var(--line);border-radius:26px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px;gap:4px;z-index:6;box-shadow:0 8px 26px rgb(60 40 25/.16)}
 .tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mut);font-size:12.5px;font-weight:800;padding:7px 0;border-radius:20px;min-height:54px}
 .tabs button[aria-selected=true]{background:var(--terra);color:#fff}
 
@@ -216,6 +216,14 @@ input[type=text],input[type=password],input[type=date],input[type=time],input[ty
 textarea{min-height:80px;resize:vertical;line-height:1.45}
 #eText{min-height:26vh;font-size:17px}
 #eTitle,#bTitle{font-family:var(--serif);font-size:20px;font-weight:700}
+#poTitle{font-family:var(--serif);font-size:20px;font-weight:700}
+#poText{min-height:46vh;font-family:var(--serif);font-size:18px;line-height:1.6}
+.poem{display:block;width:100%;text-align:start;background:var(--card);border:1.5px solid var(--line);border-radius:24px;padding:18px 20px;margin-top:12px;position:relative}
+.poem b{display:block;font-family:var(--serif);font-size:20px;font-weight:700;line-height:1.25;margin-bottom:8px;padding-inline-end:24px}
+.poem p{margin:0;font-family:var(--serif);font-size:16.5px;line-height:1.6;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:8;-webkit-box-orient:vertical;overflow:hidden}
+.poem small{display:block;margin-top:10px;font-size:13px;font-weight:800;color:var(--mut)}
+.poem .fv{position:absolute;top:16px;right:16px;color:var(--terra)}.poem .fv svg.i{width:18px;height:18px;fill:var(--terra)}
+.poem.first{background:var(--terra);color:#fff;border-color:var(--terra)}.poem.first small{color:#fff;opacity:.85}.poem.first .fv{color:#fff}.poem.first .fv svg.i{fill:#fff}
 #qText{min-height:110px;font-family:var(--serif);font-style:italic;font-size:18px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
@@ -275,6 +283,10 @@ mark{background:#f3d9b8;color:#2e2420;border-radius:3px}
  <div id="bkList"></div>
 </section>
 
+<section class="wrap" id="vPoe" hidden>
+ <div id="pList"></div>
+</section>
+
 <section class="wrap" id="vFra" hidden>
  <div class="qday" id="qDay" hidden></div>
  <div class="chips" id="qChips" role="toolbar" aria-label="Filtrar frases"></div>
@@ -285,6 +297,7 @@ mark{background:#f3d9b8;color:#2e2420;border-radius:3px}
  <button role="tab" data-tab="diario" aria-selected="true"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z M6 3v18 M10 8h5 M10 12h5"/></svg>Diário</button>
  <button role="tab" data-tab="livros" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><path d="M2 5c3-1.3 6.5-1.3 10 1v14c-3.5-2.3-7-2.3-10-1z M22 5c-3-1.3-6.5-1.3-10 1v14c3.5-2.3 7-2.3 10-1z"/></svg>Livros</button>
  <button role="tab" data-tab="frases" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 11h5v6H4v-6c0-3 1.5-5 4-6 M15 11h5v6h-5v-6c0-3 1.5-5 4-6"/></svg>Frases</button>
+ <button role="tab" data-tab="poemas" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><path d="M20 4c-7 0-13 5-14 14l-2 2 M6 18c6 0 10-3 12-8-2 1-4 1-6 0 3-1 5-3 6-6"/></svg>Poemas</button>
 </nav>
 <button class="fab" id="fab" aria-label="Novo"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
 <div class="toast" id="toast" hidden></div>
@@ -340,10 +353,21 @@ mark{background:#f3d9b8;color:#2e2420;border-radius:3px}
  </form>
 </dialog>
 
+<dialog id="poDlg" aria-labelledby="poT">
+ <form class="sh" id="poForm" method="dialog">
+  <div class="shh"><h3 id="poT">Poema</h3><button type="button" class="x" data-close aria-label="Fechar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <input type="text" id="poTitle" placeholder="Título (opcional)" autocomplete="off">
+  <textarea id="poText" placeholder="Escreva o poema, um verso por linha…"></textarea>
+  <div class="two"><label><span class="lbl">Escrito em</span><input type="date" id="poDate"></label><label><span class="lbl">Para quem (opcional)</span><input type="text" id="poTo" autocomplete="off" placeholder="Ex.: Marina"></label></div>
+  <div class="tog"><span>Favorito</span><input type="checkbox" id="poFav"></div>
+  <div class="acts"><button type="submit" class="ok">Pronto</button><button type="button" class="sec" id="poCopy">Copiar</button><button type="button" class="sec del" id="poDel">Excluir</button></div>
+ </form>
+</dialog>
+
 <dialog id="search" aria-labelledby="seT">
  <div class="sh">
   <div class="shh"><h3 id="seT">Buscar</h3><button type="button" class="x" data-close aria-label="Fechar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <input type="search" id="sq" placeholder="Diário, livros, frases…" autocomplete="off" enterkeyhint="search">
+  <input type="search" id="sq" placeholder="Diário, livros, frases, poemas…" autocomplete="off" enterkeyhint="search">
   <p class="empty" id="sInfo" style="margin:-6px 0 0"></p>
   <div class="ibx" id="sList"></div>
  </div>
@@ -398,8 +422,8 @@ const fmtLong=s=>parse(s).toLocaleDateString('pt-BR',{weekday:'long',day:'numeri
 const cap=s=>s.replace(/^./,c=>c.toUpperCase());
 
 /* ---- dados ---- */
-const LS={diary:'pessoal.diary',books:'pessoal.books',quotes:'pessoal.quotes'};
-const S={diary:lsGet(LS.diary,[]),books:lsGet(LS.books,[]),quotes:lsGet(LS.quotes,[])};
+const LS={diary:'pessoal.diary',books:'pessoal.books',quotes:'pessoal.quotes',poems:'pessoal.poems'};
+const S={diary:lsGet(LS.diary,[]),books:lsGet(LS.books,[]),quotes:lsGet(LS.quotes,[]),poems:lsGet(LS.poems,[])};
 function upsert(col,o){o.updatedAt=Date.now();const a=S[col],i=a.findIndex(x=>x.id===o.id);if(i<0)a.push(o);else a[i]=o;lsSet(LS[col],a);render()}
 function drop(col,id,msg){const o=S[col].find(x=>x.id===id);S[col]=S[col].filter(x=>x.id!==id);lsSet(LS[col],S[col]);render();if(o)toast(msg,()=>upsert(col,o))}
 
@@ -407,23 +431,24 @@ let tt;
 function toast(msg,undo){const el=$('toast');el.innerHTML=`<span>${esc(msg)}</span>${undo?'<button>Desfazer</button>':''}`;el.hidden=false;
  if(undo)el.querySelector('button').onclick=()=>{el.hidden=true;undo()};clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,4500)}
 
-let tab=['diario','livros','frases'].includes(location.hash.slice(1))?location.hash.slice(1):'diario';
+let tab=['diario','livros','frases','poemas'].includes(location.hash.slice(1))?location.hash.slice(1):'diario';
 let bkF=lsGet('pessoal.ui.bkF','todos'),qF='todas',qShift=0;
 
 /* ---- render ---- */
 function bestStreak(){const D=[...new Set(S.diary.map(e=>e.date))].sort();let b=0,c=0,prev='';for(const d of D){c=prev&&addD(prev,1)===d?c+1:1;b=Math.max(b,c);prev=d}return b}
 function streak(){const ds=new Set(S.diary.map(e=>e.date));let d=today(),n=0;if(!ds.has(d))d=addD(d,-1);while(ds.has(d)){n++;d=addD(d,-1)}return n}
 function renderHead(){
- const T={diario:'Diário',livros:'Livros',frases:'Frases'}[tab];
+ const T={diario:'Diário',livros:'Livros',frases:'Frases',poemas:'Poemas'}[tab];
  $('title').firstChild.nodeValue=T;
  let sub='',st=[];
  if(tab==='diario'){const n=S.diary.length;sub=n===1?'1 entrada':`${n} entradas`;const m=today().slice(0,7);st=[[streak(),'dias seguidos'],[S.diary.filter(e=>e.date.startsWith(m)).length,'neste mês'],[S.diary.reduce((a,e)=>a+(e.media||[]).filter(x=>x.kind==='audio').length,0),'áudios']]}
  if(tab==='livros'){const y=today().slice(0,4),B=S.books,nn=B.reduce((a,b)=>a+(b.notes||[]).length,0);sub=B.filter(b=>b.status==='lendo').map(b=>b.title)[0];sub=sub?'Lendo agora: '+sub:'Sua estante e o que ficou de cada livro';st=[[B.filter(b=>b.status==='lido'&&(b.finished||'').startsWith(y)).length,'lidos em '+y],[B.filter(b=>b.status==='lendo').length,'lendo'],[nn,'conhecimentos']]}
  if(tab==='frases'){sub='O que vale a pena reler';st=[[S.quotes.length,'frases'],[S.quotes.filter(q=>q.fav).length,'favoritas'],[new Set(S.quotes.map(q=>(q.author||'').trim()).filter(Boolean)).size,'autores']]}
+ if(tab==='poemas'){const P=S.poems,y=today().slice(0,4);sub='Seus versos';st=[[P.length,P.length===1?'poema':'poemas'],[P.reduce((a,x)=>a+x.text.split('\n').filter(l=>l.trim()).length,0),'versos'],[P.filter(x=>(x.date||'').startsWith(y)).length,'em '+y]]}
  $('subtitle').textContent=sub;$('kicker').textContent=tab==='diario'?parse(today()).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}):'Pessoal';$('stats').hidden=tab==='diario';
  $('stats').innerHTML=st.map(([v,l])=>`<div><b>${v}</b><span>${esc(l)}</span></div>`).join('');
- $('vDia').hidden=tab!=='diario';$('vLiv').hidden=tab!=='livros';$('vFra').hidden=tab!=='frases';
- $('fab').setAttribute('aria-label',{diario:'Nova anotação',livros:'Novo livro',frases:'Nova frase'}[tab]);
+ $('vDia').hidden=tab!=='diario';$('vLiv').hidden=tab!=='livros';$('vFra').hidden=tab!=='frases';$('vPoe').hidden=tab!=='poemas';
+ $('fab').setAttribute('aria-label',{diario:'Nova anotação',livros:'Novo livro',frases:'Nova frase',poemas:'Novo poema'}[tab]);
  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
 }
 function moodBtns(sel){return MOODS.slice(1).map((m,i)=>`<button type="button" data-mood="${i+1}" style="--c:${m.c}" aria-pressed="${sel===i+1}">${face(i+1)}${m.n}</button>`).join('')}
@@ -500,11 +525,14 @@ function renderQuotes(){
  $('qList').innerHTML=list.map(q=>`<button class="quote" data-q="${q.id}"><p>“${esc(q.text)}”</p>${by(q)?`<span class="by">— ${by(q)}</span>`:''}${q.fav?`<span class="fv" aria-label="Favorita">${svg(P.heart)}</span>`:''}</button>`).join('')
   ||`<p class="empty" style="margin-top:14px">${Q.length?'Nenhuma favorita ainda.':'Toque no + para guardar uma frase que te marcou. Dá também para transformar um conhecimento de livro em frase.'}</p>`;
 }
-function render(){renderHead();if(tab==='diario')renderDiary();if(tab==='livros')renderBooks();if(tab==='frases')renderQuotes()}
+function renderPoems(){const P=[...S.poems].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0));
+ $('pList').innerHTML=P.map((x,i)=>{const lines=x.text.split('\n'),t=x.title||'';return `<button class="poem${i===0?' first':''}" data-po="${x.id}">${t?`<b>${esc(t)}</b>`:''}<p>${esc(x.text)}</p><small>${x.to?'Para '+esc(x.to):''}${x.to&&x.date?' · ':''}${x.date?parse(x.date).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'}):''}${lines.length>8?' · continuar lendo':''}</small>${x.fav?`<span class="fv">${svg(P_HEART)}</span>`:''}</button>`}).join('')
+  ||`<p class="empty" style="margin-top:14px">Toque no + para guardar um poema seu. As quebras de linha ficam exatamente como você escrever.</p>`}
+function render(){renderHead();if(tab==='diario')renderDiary();if(tab==='livros')renderBooks();if(tab==='frases')renderQuotes();if(tab==='poemas')renderPoems()}
 
 /* ---- navegação ---- */
 $('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;history.replaceState(null,'','#'+tab);render();scrollTo({top:0})};
-$('fab').onclick=()=>{if(tab==='diario')openEntry(null);if(tab==='livros')openBook(null);if(tab==='frases')openQuote(null)};
+$('fab').onclick=()=>{if(tab==='poemas')openPoem(null);if(tab==='diario')openEntry(null);if(tab==='livros')openBook(null);if(tab==='frases')openQuote(null)};
 document.addEventListener('click',e=>{
  const c=e.target.closest('[data-close]');if(c){const d=c.closest('dialog');if(d.id==='entDlg')closeEntry();else d.close();return}
  const rmv=e.target.closest('[data-rm]');if(rmv){e.preventDefault();removeMedia(rmv.dataset.rm);return}
@@ -520,6 +548,7 @@ document.addEventListener('click',e=>{
  const qf=e.target.closest('[data-qf]');if(qf){qF=qf.dataset.qf;renderQuotes();return}
  if(e.target.closest('#qNext')){qShift++;renderQuotes();return}
  const qc=e.target.closest('[data-qcopy]');if(qc){copyQuote(S.quotes.find(x=>x.id===qc.dataset.qcopy));return}
+ const po=e.target.closest('[data-po]');if(po&&!po.closest('dialog')){openPoem(S.poems.find(x=>x.id===po.dataset.po));return}
  const q=e.target.closest('[data-q]');if(q&&!q.closest('dialog')){openQuote(S.quotes.find(x=>x.id===q.dataset.q));return}
 });
 async function copyQuote(q){if(!q)return;const t=`“${q.text}”`+(by(q)?` — ${[q.author,q.source].filter(Boolean).join(', ')}`:'');try{await navigator.clipboard.writeText(t);toast('Frase copiada')}catch{toast('Não consegui copiar')}}
@@ -731,6 +760,22 @@ $('qDlg').addEventListener('close',()=>{if(!qo)return;const q=qo;qo=null;
 $('qCopy').onclick=()=>copyQuote({...qo,text:$('qText').value.trim(),author:$('qAuthor').value.trim(),source:$('qSource').value.trim()});
 $('qDel').onclick=()=>{const id=qo.id;qo=null;$('qDlg').close();drop('quotes',id,'Frase excluída')};
 
+/* ---- poemas ---- */
+const P_HEART=P.heart;
+let po=null;
+function openPoem(x){
+ po=x?{...x}:{id:uid(),title:'',text:'',to:'',date:today(),fav:false,createdAt:Date.now(),_new:1};
+ $('poTitle').value=po.title||'';$('poText').value=po.text;$('poDate').value=po.date||'';$('poTo').value=po.to||'';$('poFav').checked=!!po.fav;
+ $('poT').textContent=po._new?'Novo poema':(po.title||'Poema');$('poDel').hidden=!!po._new;$('poCopy').hidden=!!po._new;
+ $('poDlg').showModal();if(po._new)setTimeout(()=>$('poText').focus(),80);
+}
+$('poDlg').addEventListener('close',()=>{if(!po)return;const x=po;po=null;
+ x.text=$('poText').value.replace(/\s+$/,'').replace(/^\n+/,'');x.title=$('poTitle').value.trim();x.date=$('poDate').value||x.date;x.to=$('poTo').value.trim();x.fav=$('poFav').checked;
+ if(!x.text.trim())return;const o=S.poems.find(y=>y.id===x.id);delete x._new;
+ if(o&&o.text===x.text&&o.title===x.title&&o.date===x.date&&(o.to||'')===x.to&&!!o.fav===x.fav)return;upsert('poems',x)});
+$('poCopy').onclick=async()=>{const t=($('poTitle').value.trim()?$('poTitle').value.trim()+'\n\n':'')+$('poText').value.trim();try{await navigator.clipboard.writeText(t);toast('Poema copiado')}catch{toast('Não consegui copiar')}};
+$('poDel').onclick=()=>{const id=po.id;po=null;$('poDlg').close();drop('poems',id,'Poema excluído')};
+
 /* ---- busca ---- */
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function snip(text,q){const t=String(text||''),i=norm(t).indexOf(q);if(i<0)return esc(t.slice(0,120));const a=Math.max(0,i-40);return (a?'…':'')+esc(t.slice(a,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length,i+q.length+80))}
@@ -738,6 +783,7 @@ function doSearch(){const q=norm($('sq').value.trim());const out=[];
  if(q.length>=2){
   for(const e of S.diary){const tt=(e.media||[]).map(m=>m.transcript||'').join(' ');if(norm(e.title+' '+e.text+' '+tt).includes(q))out.push(`<button class="sr" data-ent="${e.id}"><span class="k" style="--c:#c0673f">Diário</span><span class="w"><b>${esc(e.title)||cap(fmtLong(e.date))}</b><small>${snip(norm(e.text).includes(q)?e.text:tt||e.text||'',q)}</small></span></button>`)}
   for(const b of S.books){const hit=(b.notes||[]).find(n=>norm(n.text).includes(q));if(norm(b.title+' '+b.author).includes(q)||hit)out.push(`<button class="sr" data-bk="${b.id}" data-sbk><span class="k" style="--c:#2e7d5b">Livro</span><span class="w"><b>${esc(b.title)}</b><small>${hit?snip(hit.text,q):esc(b.author||'')}</small></span></button>`)}
+  for(const x of S.poems)if(norm(x.title+' '+x.text).includes(q))out.push(`<button class="sr" data-po="${x.id}"><span class="k" style="--c:#5b8fc7">Poema</span><span class="w"><b>${esc(x.title||x.text.split('\n')[0])}</b><small>${snip(x.text,q)}</small></span></button>`);
   for(const x of S.quotes)if(norm(x.text+' '+x.author+' '+x.source).includes(q))out.push(`<button class="sr" data-q="${x.id}" data-sq><span class="k" style="--c:#8b446a">Frase</span><span class="w"><b>${snip(x.text,q)}</b><small>${by(x)}</small></span></button>`);
  }
  $('sInfo').textContent=q.length<2?'Digite pelo menos duas letras.':out.length?`${out.length} resultado${out.length>1?'s':''}`:'Nada encontrado.';
@@ -748,6 +794,7 @@ $('sq').oninput=doSearch;
 $('sList').onclick=e=>{const b=e.target.closest('.sr');if(!b)return;$('search').close();
  if(b.dataset.ent)openEntry(S.diary.find(x=>x.id===b.dataset.ent));
  else if(b.dataset.bk)openBook(S.books.find(x=>x.id===b.dataset.bk));
+ else if(b.dataset.po)openPoem(S.poems.find(x=>x.id===b.dataset.po));
  else if(b.dataset.q)openQuote(S.quotes.find(x=>x.id===b.dataset.q));
  e.stopPropagation()};
 
@@ -780,10 +827,10 @@ async function ghPut(data,sha,c=SYNC.cfg){
  if(!r.ok)throw ghErr(r);
  return{sha:(await r.json()).content.sha};
 }
-function snapshot(){return{savedAt:savedAt(),diary:S.diary,books:S.books,quotes:S.quotes}}
+function snapshot(){return{savedAt:savedAt(),diary:S.diary,books:S.books,quotes:S.quotes,poems:S.poems}}
 function adopt(d){
  SYNCQ=true;
- try{S.diary=d.diary||[];S.books=d.books||[];S.quotes=d.quotes||[];for(const k of Object.keys(LS))lsSet(LS[k],S[k]);
+ try{S.diary=d.diary||[];S.books=d.books||[];S.quotes=d.quotes||[];S.poems=d.poems||[];for(const k of Object.keys(LS))lsSet(LS[k],S[k]);
   try{localStorage.setItem('pessoal.savedAt',String(d.savedAt||Date.now()))}catch{}}
  finally{SYNCQ=false}
  setBase(d.savedAt);render();
