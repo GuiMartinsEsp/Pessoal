@@ -358,7 +358,8 @@ mark{background:#f3d9b8;color:#2e2420;border-radius:3px}
   <div class="shh"><h3 id="poT">Poema</h3><button type="button" class="x" data-close aria-label="Fechar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <input type="text" id="poTitle" placeholder="Título (opcional)" autocomplete="off">
   <textarea id="poText" placeholder="Escreva o poema, um verso por linha…"></textarea>
-  <div class="two"><label><span class="lbl">Escrito em</span><input type="date" id="poDate"></label><label><span class="lbl">Para quem (opcional)</span><input type="text" id="poTo" autocomplete="off" placeholder="Ex.: Marina"></label></div>
+  <div class="two"><label><span class="lbl">Autor</span><input type="text" id="poAuthor" autocomplete="off" placeholder="Você"></label><label><span class="lbl">Data</span><input type="date" id="poDate"></label></div>
+  <label><span class="lbl">Para quem (opcional)</span><input type="text" id="poTo" autocomplete="off" placeholder="Ex.: Marina"></label>
   <div class="tog"><span>Favorito</span><input type="checkbox" id="poFav"></div>
   <div class="acts"><button type="submit" class="ok">Pronto</button><button type="button" class="sec" id="poCopy">Copiar</button><button type="button" class="sec del" id="poDel">Excluir</button></div>
  </form>
@@ -444,7 +445,7 @@ function renderHead(){
  if(tab==='diario'){const n=S.diary.length;sub=n===1?'1 entrada':`${n} entradas`;const m=today().slice(0,7);st=[[streak(),'dias seguidos'],[S.diary.filter(e=>e.date.startsWith(m)).length,'neste mês'],[S.diary.reduce((a,e)=>a+(e.media||[]).filter(x=>x.kind==='audio').length,0),'áudios']]}
  if(tab==='livros'){const y=today().slice(0,4),B=S.books,nn=B.reduce((a,b)=>a+(b.notes||[]).length,0);sub=B.filter(b=>b.status==='lendo').map(b=>b.title)[0];sub=sub?'Lendo agora: '+sub:'Sua estante e o que ficou de cada livro';st=[[B.filter(b=>b.status==='lido'&&(b.finished||'').startsWith(y)).length,'lidos em '+y],[B.filter(b=>b.status==='lendo').length,'lendo'],[nn,'conhecimentos']]}
  if(tab==='frases'){sub='O que vale a pena reler';st=[[S.quotes.length,'frases'],[S.quotes.filter(q=>q.fav).length,'favoritas'],[new Set(S.quotes.map(q=>(q.author||'').trim()).filter(Boolean)).size,'autores']]}
- if(tab==='poemas'){const P=S.poems,y=today().slice(0,4);sub='Seus versos';st=[[P.length,P.length===1?'poema':'poemas'],[P.reduce((a,x)=>a+x.text.split('\n').filter(l=>l.trim()).length,0),'versos'],[P.filter(x=>(x.date||'').startsWith(y)).length,'em '+y]]}
+ if(tab==='poemas'){const P=S.poems,y=today().slice(0,4);sub='Os seus e os que te marcaram';st=[[P.length,P.length===1?'poema':'poemas'],[P.reduce((a,x)=>a+x.text.split('\n').filter(l=>l.trim()).length,0),'versos'],[P.filter(x=>(x.date||'').startsWith(y)).length,'em '+y]]}
  $('subtitle').textContent=sub;$('kicker').textContent=tab==='diario'?parse(today()).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}):'Pessoal';$('stats').hidden=tab==='diario';
  $('stats').innerHTML=st.map(([v,l])=>`<div><b>${v}</b><span>${esc(l)}</span></div>`).join('');
  $('vDia').hidden=tab!=='diario';$('vLiv').hidden=tab!=='livros';$('vFra').hidden=tab!=='frases';$('vPoe').hidden=tab!=='poemas';
@@ -526,7 +527,7 @@ function renderQuotes(){
   ||`<p class="empty" style="margin-top:14px">${Q.length?'Nenhuma favorita ainda.':'Toque no + para guardar uma frase que te marcou. Dá também para transformar um conhecimento de livro em frase.'}</p>`;
 }
 function renderPoems(){const P=[...S.poems].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0));
- $('pList').innerHTML=P.map((x,i)=>{const lines=x.text.split('\n'),t=x.title||'';return `<button class="poem${i===0?' first':''}" data-po="${x.id}">${t?`<b>${esc(t)}</b>`:''}<p>${esc(x.text)}</p><small>${x.to?'Para '+esc(x.to):''}${x.to&&x.date?' · ':''}${x.date?parse(x.date).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'}):''}${lines.length>8?' · continuar lendo':''}</small>${x.fav?`<span class="fv">${svg(P_HEART)}</span>`:''}</button>`}).join('')
+ $('pList').innerHTML=P.map((x,i)=>{const lines=x.text.split('\n'),t=x.title||'';return `<button class="poem${i===0?' first':''}" data-po="${x.id}">${t?`<b>${esc(t)}</b>`:''}<p>${esc(x.text)}</p><small>${[x.author?'— '+esc(x.author):'',x.to?'Para '+esc(x.to):'',x.date?parse(x.date).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'}):'',lines.length>8?'continuar lendo':''].filter(Boolean).join(' · ')}</small>${x.fav?`<span class="fv">${svg(P_HEART)}</span>`:''}</button>`}).join('')
   ||`<p class="empty" style="margin-top:14px">Toque no + para guardar um poema seu. As quebras de linha ficam exatamente como você escrever.</p>`}
 function render(){renderHead();if(tab==='diario')renderDiary();if(tab==='livros')renderBooks();if(tab==='frases')renderQuotes();if(tab==='poemas')renderPoems()}
 
@@ -765,15 +766,15 @@ const P_HEART=P.heart;
 let po=null;
 function openPoem(x){
  po=x?{...x}:{id:uid(),title:'',text:'',to:'',date:today(),fav:false,createdAt:Date.now(),_new:1};
- $('poTitle').value=po.title||'';$('poText').value=po.text;$('poDate').value=po.date||'';$('poTo').value=po.to||'';$('poFav').checked=!!po.fav;
+ $('poTitle').value=po.title||'';$('poText').value=po.text;$('poDate').value=po.date||'';$('poTo').value=po.to||'';$('poAuthor').value=po.author||'';$('poFav').checked=!!po.fav;
  $('poT').textContent=po._new?'Novo poema':(po.title||'Poema');$('poDel').hidden=!!po._new;$('poCopy').hidden=!!po._new;
  $('poDlg').showModal();if(po._new)setTimeout(()=>$('poText').focus(),80);
 }
 $('poDlg').addEventListener('close',()=>{if(!po)return;const x=po;po=null;
- x.text=$('poText').value.replace(/\s+$/,'').replace(/^\n+/,'');x.title=$('poTitle').value.trim();x.date=$('poDate').value||x.date;x.to=$('poTo').value.trim();x.fav=$('poFav').checked;
+ x.text=$('poText').value.replace(/\s+$/,'').replace(/^\n+/,'');x.title=$('poTitle').value.trim();x.date=$('poDate').value||x.date;x.to=$('poTo').value.trim();x.author=$('poAuthor').value.trim();x.fav=$('poFav').checked;
  if(!x.text.trim())return;const o=S.poems.find(y=>y.id===x.id);delete x._new;
- if(o&&o.text===x.text&&o.title===x.title&&o.date===x.date&&(o.to||'')===x.to&&!!o.fav===x.fav)return;upsert('poems',x)});
-$('poCopy').onclick=async()=>{const t=($('poTitle').value.trim()?$('poTitle').value.trim()+'\n\n':'')+$('poText').value.trim();try{await navigator.clipboard.writeText(t);toast('Poema copiado')}catch{toast('Não consegui copiar')}};
+ if(o&&o.text===x.text&&o.title===x.title&&o.date===x.date&&(o.to||'')===x.to&&(o.author||'')===x.author&&!!o.fav===x.fav)return;upsert('poems',x)});
+$('poCopy').onclick=async()=>{const t=($('poTitle').value.trim()?$('poTitle').value.trim()+'\n\n':'')+$('poText').value.trim()+($('poAuthor').value.trim()?'\n— '+$('poAuthor').value.trim():'');try{await navigator.clipboard.writeText(t);toast('Poema copiado')}catch{toast('Não consegui copiar')}};
 $('poDel').onclick=()=>{const id=po.id;po=null;$('poDlg').close();drop('poems',id,'Poema excluído')};
 
 /* ---- busca ---- */
@@ -783,7 +784,7 @@ function doSearch(){const q=norm($('sq').value.trim());const out=[];
  if(q.length>=2){
   for(const e of S.diary){const tt=(e.media||[]).map(m=>m.transcript||'').join(' ');if(norm(e.title+' '+e.text+' '+tt).includes(q))out.push(`<button class="sr" data-ent="${e.id}"><span class="k" style="--c:#c0673f">Diário</span><span class="w"><b>${esc(e.title)||cap(fmtLong(e.date))}</b><small>${snip(norm(e.text).includes(q)?e.text:tt||e.text||'',q)}</small></span></button>`)}
   for(const b of S.books){const hit=(b.notes||[]).find(n=>norm(n.text).includes(q));if(norm(b.title+' '+b.author).includes(q)||hit)out.push(`<button class="sr" data-bk="${b.id}" data-sbk><span class="k" style="--c:#2e7d5b">Livro</span><span class="w"><b>${esc(b.title)}</b><small>${hit?snip(hit.text,q):esc(b.author||'')}</small></span></button>`)}
-  for(const x of S.poems)if(norm(x.title+' '+x.text).includes(q))out.push(`<button class="sr" data-po="${x.id}"><span class="k" style="--c:#5b8fc7">Poema</span><span class="w"><b>${esc(x.title||x.text.split('\n')[0])}</b><small>${snip(x.text,q)}</small></span></button>`);
+  for(const x of S.poems)if(norm(x.title+' '+x.text+' '+(x.author||'')).includes(q))out.push(`<button class="sr" data-po="${x.id}"><span class="k" style="--c:#5b8fc7">Poema</span><span class="w"><b>${esc(x.title||x.text.split('\n')[0])}</b><small>${snip(x.text,q)}</small></span></button>`);
   for(const x of S.quotes)if(norm(x.text+' '+x.author+' '+x.source).includes(q))out.push(`<button class="sr" data-q="${x.id}" data-sq><span class="k" style="--c:#8b446a">Frase</span><span class="w"><b>${snip(x.text,q)}</b><small>${by(x)}</small></span></button>`);
  }
  $('sInfo').textContent=q.length<2?'Digite pelo menos duas letras.':out.length?`${out.length} resultado${out.length>1?'s':''}`:'Nada encontrado.';
