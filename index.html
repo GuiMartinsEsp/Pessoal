@@ -71,7 +71,24 @@ h2 span{flex:1}
 .yr[open]{padding-bottom:1px}
 .days{display:flex;flex-direction:column;padding:0 6px 6px}
 .dayr{display:flex;align-items:center;gap:12px;min-height:50px;padding:4px 10px;border-radius:12px;text-align:start;width:100%}
-.dayr+.dayr{border-top:1px solid var(--line)}
+.dy+.dy{border-top:1px solid var(--line)}
+.dy>summary{list-style:none;cursor:pointer}.dy>summary::-webkit-details-marker{display:none}
+.dayr>svg.i{width:16px;height:16px;color:var(--terra);transition:transform .2s;flex:none}
+.dy[open]>.dayr>svg.i{transform:rotate(180deg)}
+.dy[open]{background:var(--card);border-radius:14px;margin:4px 0}
+.dy[open]+.dy{border-top:0}
+.rd{padding:2px 10px 12px;display:flex;flex-direction:column;gap:10px}
+.rd .media{margin:0}
+.rd .rt{font-family:var(--serif);font-size:19px;font-weight:700;line-height:1.25}
+.rd .rx{margin:0;font-size:16px;line-height:1.55;white-space:pre-line}
+.rd .rtr summary{display:flex;align-items:center;gap:10px;list-style:none}.rd .rtr summary::-webkit-details-marker{display:none}
+.rd .rtr summary::marker{content:''}.dy>summary::marker{content:''}.rd .rtr summary>span:first-child{flex:1}.rd .rtr summary small{display:inline;color:var(--mut);font-size:13px}
+.rd .rtr .vm{background:var(--terra);color:#fff;border-radius:999px;padding:6px 14px;font-size:13.5px;font-weight:900}
+.rd .rtr .vm::after{content:'Veja mais'}.rd .rtr[open] .vm::after{content:'Ver menos'}
+.rd .rf{display:flex;align-items:center;gap:8px}
+.rd .mc{display:inline-flex;align-items:center;gap:5px;border-radius:999px;background:color-mix(in srgb,var(--c) 18%,transparent);padding:3px 10px 3px 4px;font-size:13.5px;font-weight:800}
+.rd .red{margin-inline-start:auto;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;background:var(--soft);font-weight:900;font-size:14px}
+.rd .red svg.i{width:16px;height:16px;color:var(--terra)}
 .dayr .dn{width:34px;font-family:var(--serif);font-size:20px;font-weight:700;color:var(--terra);text-align:center}
 .dayr .dw{flex:1;font-weight:800;font-size:15px}
 .dayr .dw small{font-weight:700;color:var(--mut);margin-inline-start:6px}
@@ -525,12 +542,15 @@ function renderDiary(){
   for(const m of Object.keys(ms).sort().reverse()){const L=ms[m];
    h+=`<details class="acc mo" data-acc="${m}"${od(m)}><summary><b>${cap(parse(m+'-01').toLocaleDateString('pt-BR',{month:'long'}))}</b><small>${cnt(L.length)}</small>${svg('M6 9l6 6 6-6')}</summary><div class="days">`;
    for(const e of L){const d=parse(e.date),mo=MOODS[e.mood];
-    h+=`<button class="dayr" data-ent="${e.id}"><span class="dn">${d.getDate()}</span><span class="dw">${cap(d.toLocaleDateString('pt-BR',{weekday:'long'}))}${e.time?` <small>${e.time}</small>`:''}</span><span class="di">${ic(e)}</span>${mo?`<i class="md" style="--c:${mo.c}" title="${mo.n}"></i>`:''}</button>`}
+    h+=`<details class="dy" data-acc="e:${e.id}"${od('e:'+e.id)}><summary class="dayr"><span class="dn">${d.getDate()}</span><span class="dw">${cap(d.toLocaleDateString('pt-BR',{weekday:'long'}))}${e.time?` <small>${e.time}</small>`:''}</span><span class="di">${ic(e)}</span>${mo?`<i class="md" style="--c:${mo.c}" title="${mo.n}"></i>`:''}${svg('M6 9l6 6 6-6')}</summary>${od('e:'+e.id)?readHtml(e):''}</details>`}
    h+='</div></details>'}
   h+='</details>'}
  if(h)h='<h2><span>Registros</span></h2>'+h;
  $('diaList').innerHTML=h||`<p class="empty" style="margin-top:14px">Suas entradas aparecem aqui, da mais nova para a mais antiga. Dá para escrever, gravar áudio e guardar fotos e vídeos.</p>`;
+ fillThumbs($('diaList'));
 }
+function readHtml(e){const M=e.media||[],mo=MOODS[e.mood],T=M.filter(m=>m.transcript);
+ return `<div class="rd">${mediaGrid(e)}${e.title?`<b class="rt">${esc(e.title)}</b>`:''}${e.text?`<p class="rx">${esc(e.text)}</p>`:''}${T.map((m,i)=>`<details class="trn rtr"><summary><span>Transcrição do áudio${T.length>1?' '+(i+1):''} <small>${fdur(m.dur)}</small></span><span class="vm"></span></summary><p>${esc(m.transcript)}</p><small>Feita automaticamente pelo iPhone: pode ter erros.</small></details>`).join('')}${!e.title&&!e.text&&!M.length?`<p class="rx" style="color:var(--mut)">Só o humor do dia.</p>`:''}<div class="rf">${mo?`<span class="mc" style="--c:${mo.c}">${face(e.mood)}${mo.n}</span>`:''}<button class="red" data-ent="${e.id}">${svg(P.pen)}Editar</button></div></div>`}
 function renderBooks(){
  const B=S.books,cnt=k=>k==='todos'?B.length:B.filter(b=>b.status===k).length;
  $('bkChips').innerHTML=[['todos','Todos'],...STATUS].map(([k,l])=>`<button data-bkf="${k}" aria-pressed="${bkF===k}">${l}<small>${cnt(k)}</small></button>`).join('');
@@ -565,7 +585,8 @@ function render(){renderHead();if(tab==='diario')renderDiary();if(tab==='livros'
 /* ---- navegação ---- */
 $('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;history.replaceState(null,'','#'+tab);render();scrollTo({top:0})};
 $('fab').onclick=()=>{if(tab==='poemas')openPoem(null);if(tab==='diario')openEntry(null);if(tab==='livros')openBook(null);if(tab==='frases')openQuote(null)};
-document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.acc){d.open?openAcc.add(d.dataset.acc):openAcc.delete(d.dataset.acc)}},true);
+document.addEventListener('toggle',e=>{const d=e.target;if(!d.dataset||!d.dataset.acc)return;const k=d.dataset.acc;d.open?openAcc.add(k):openAcc.delete(k);
+ if(d.open&&k.startsWith('e:')&&!d.querySelector('.rd')){const en=S.diary.find(x=>x.id===k.slice(2));if(en){d.insertAdjacentHTML('beforeend',readHtml(en));fillThumbs(d)}}},true);
 document.addEventListener('click',e=>{
  const c=e.target.closest('[data-close]');if(c){const d=c.closest('dialog');if(d.id==='entDlg')closeEntry();else d.close();return}
  const rmv=e.target.closest('[data-rm]');if(rmv){e.preventDefault();removeMedia(rmv.dataset.rm);return}
