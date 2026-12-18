@@ -284,6 +284,7 @@ mark{background:#f3d9b8;color:#2e2420;border-radius:3px}
 </section>
 
 <section class="wrap" id="vPoe" hidden>
+ <div class="chips" id="pChips" role="toolbar" aria-label="Filtrar poemas"></div>
  <div id="pList"></div>
 </section>
 
@@ -360,6 +361,7 @@ mark{background:#f3d9b8;color:#2e2420;border-radius:3px}
   <textarea id="poText" placeholder="Escreva o poema, um verso por linha…"></textarea>
   <div class="two"><label><span class="lbl">Autor</span><input type="text" id="poAuthor" autocomplete="off" placeholder="Você"></label><label><span class="lbl">Data</span><input type="date" id="poDate"></label></div>
   <label><span class="lbl">Para quem (opcional)</span><input type="text" id="poTo" autocomplete="off" placeholder="Ex.: Marina"></label>
+  <div class="tog"><span>Escrito por mim</span><input type="checkbox" id="poMine"></div>
   <div class="tog"><span>Favorito</span><input type="checkbox" id="poFav"></div>
   <div class="acts"><button type="submit" class="ok">Pronto</button><button type="button" class="sec" id="poCopy">Copiar</button><button type="button" class="sec del" id="poDel">Excluir</button></div>
  </form>
@@ -445,7 +447,7 @@ function renderHead(){
  if(tab==='diario'){const n=S.diary.length;sub=n===1?'1 entrada':`${n} entradas`;const m=today().slice(0,7);st=[[streak(),'dias seguidos'],[S.diary.filter(e=>e.date.startsWith(m)).length,'neste mês'],[S.diary.reduce((a,e)=>a+(e.media||[]).filter(x=>x.kind==='audio').length,0),'áudios']]}
  if(tab==='livros'){const y=today().slice(0,4),B=S.books,nn=B.reduce((a,b)=>a+(b.notes||[]).length,0);sub=B.filter(b=>b.status==='lendo').map(b=>b.title)[0];sub=sub?'Lendo agora: '+sub:'Sua estante e o que ficou de cada livro';st=[[B.filter(b=>b.status==='lido'&&(b.finished||'').startsWith(y)).length,'lidos em '+y],[B.filter(b=>b.status==='lendo').length,'lendo'],[nn,'conhecimentos']]}
  if(tab==='frases'){sub='O que vale a pena reler';st=[[S.quotes.length,'frases'],[S.quotes.filter(q=>q.fav).length,'favoritas'],[new Set(S.quotes.map(q=>(q.author||'').trim()).filter(Boolean)).size,'autores']]}
- if(tab==='poemas'){const P=S.poems,y=today().slice(0,4);sub='Os seus e os que te marcaram';st=[[P.length,P.length===1?'poema':'poemas'],[P.reduce((a,x)=>a+x.text.split('\n').filter(l=>l.trim()).length,0),'versos'],[P.filter(x=>(x.date||'').startsWith(y)).length,'em '+y]]}
+ if(tab==='poemas'){const M=S.poems.filter(x=>x.mine!==false);sub='Seus versos e os que te marcaram';st=[[M.length,M.length===1?'poema seu':'poemas seus'],[M.reduce((a,x)=>a+x.text.split('\n').filter(l=>l.trim()).length,0),'versos seus'],[S.poems.length-M.length,'de outros']]}
  $('subtitle').textContent=sub;$('kicker').textContent=tab==='diario'?parse(today()).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}):'Pessoal';$('stats').hidden=tab==='diario';
  $('stats').innerHTML=st.map(([v,l])=>`<div><b>${v}</b><span>${esc(l)}</span></div>`).join('');
  $('vDia').hidden=tab!=='diario';$('vLiv').hidden=tab!=='livros';$('vFra').hidden=tab!=='frases';$('vPoe').hidden=tab!=='poemas';
@@ -526,9 +528,13 @@ function renderQuotes(){
  $('qList').innerHTML=list.map(q=>`<button class="quote" data-q="${q.id}"><p>“${esc(q.text)}”</p>${by(q)?`<span class="by">— ${by(q)}</span>`:''}${q.fav?`<span class="fv" aria-label="Favorita">${svg(P.heart)}</span>`:''}</button>`).join('')
   ||`<p class="empty" style="margin-top:14px">${Q.length?'Nenhuma favorita ainda.':'Toque no + para guardar uma frase que te marcou. Dá também para transformar um conhecimento de livro em frase.'}</p>`;
 }
-function renderPoems(){const P=[...S.poems].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0));
+let pF='meus';
+const isMine=x=>x.mine!==false;
+function renderPoems(){const A=S.poems,nm=A.filter(isMine).length;
+ $('pChips').innerHTML=[['meus','Autoral',nm],['outros','Outros autores',A.length-nm]].map(([k,l,n])=>`<button data-pf="${k}" aria-pressed="${pF===k}">${l}<small>${n}</small></button>`).join('');
+ const P=A.filter(x=>pF==='meus'?isMine(x):!isMine(x)).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0));
  $('pList').innerHTML=P.map((x,i)=>{const lines=x.text.split('\n'),t=x.title||'';return `<button class="poem${i===0?' first':''}" data-po="${x.id}">${t?`<b>${esc(t)}</b>`:''}<p>${esc(x.text)}</p><small>${[x.author?'— '+esc(x.author):'',x.to?'Para '+esc(x.to):'',x.date?parse(x.date).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'}):'',lines.length>8?'continuar lendo':''].filter(Boolean).join(' · ')}</small>${x.fav?`<span class="fv">${svg(P_HEART)}</span>`:''}</button>`}).join('')
-  ||`<p class="empty" style="margin-top:14px">Toque no + para guardar um poema seu. As quebras de linha ficam exatamente como você escrever.</p>`}
+  ||`<p class="empty" style="margin-top:14px">${pF==='meus'?'Toque no + para guardar um poema seu. As quebras de linha ficam exatamente como você escrever.':'Poemas e textos de outros autores que te marcaram aparecem aqui. Ao criar um, desmarque "Escrito por mim".'}</p>`}
 function render(){renderHead();if(tab==='diario')renderDiary();if(tab==='livros')renderBooks();if(tab==='frases')renderQuotes();if(tab==='poemas')renderPoems()}
 
 /* ---- navegação ---- */
@@ -549,6 +555,7 @@ document.addEventListener('click',e=>{
  const qf=e.target.closest('[data-qf]');if(qf){qF=qf.dataset.qf;renderQuotes();return}
  if(e.target.closest('#qNext')){qShift++;renderQuotes();return}
  const qc=e.target.closest('[data-qcopy]');if(qc){copyQuote(S.quotes.find(x=>x.id===qc.dataset.qcopy));return}
+ const pf=e.target.closest('[data-pf]');if(pf){pF=pf.dataset.pf;renderPoems();return}
  const po=e.target.closest('[data-po]');if(po&&!po.closest('dialog')){openPoem(S.poems.find(x=>x.id===po.dataset.po));return}
  const q=e.target.closest('[data-q]');if(q&&!q.closest('dialog')){openQuote(S.quotes.find(x=>x.id===q.dataset.q));return}
 });
@@ -765,15 +772,15 @@ $('qDel').onclick=()=>{const id=qo.id;qo=null;$('qDlg').close();drop('quotes',id
 const P_HEART=P.heart;
 let po=null;
 function openPoem(x){
- po=x?{...x}:{id:uid(),title:'',text:'',to:'',date:today(),fav:false,createdAt:Date.now(),_new:1};
- $('poTitle').value=po.title||'';$('poText').value=po.text;$('poDate').value=po.date||'';$('poTo').value=po.to||'';$('poAuthor').value=po.author||'';$('poFav').checked=!!po.fav;
+ po=x?{...x}:{id:uid(),title:'',text:'',to:'',mine:pF!=='outros',date:'',fav:false,createdAt:Date.now(),_new:1};
+ $('poTitle').value=po.title||'';$('poText').value=po.text;$('poDate').value=po.date||'';$('poTo').value=po.to||'';$('poAuthor').value=po.author||'';$('poFav').checked=!!po.fav;$('poMine').checked=po.mine!==false;
  $('poT').textContent=po._new?'Novo poema':(po.title||'Poema');$('poDel').hidden=!!po._new;$('poCopy').hidden=!!po._new;
  $('poDlg').showModal();if(po._new)setTimeout(()=>$('poText').focus(),80);
 }
 $('poDlg').addEventListener('close',()=>{if(!po)return;const x=po;po=null;
- x.text=$('poText').value.replace(/\s+$/,'').replace(/^\n+/,'');x.title=$('poTitle').value.trim();x.date=$('poDate').value||x.date;x.to=$('poTo').value.trim();x.author=$('poAuthor').value.trim();x.fav=$('poFav').checked;
+ x.text=$('poText').value.replace(/\s+$/,'').replace(/^\n+/,'');x.title=$('poTitle').value.trim();x.date=$('poDate').value;x.to=$('poTo').value.trim();x.author=$('poAuthor').value.trim();const wasMine=x.mine!==false;x.mine=$('poMine').checked;x.fav=$('poFav').checked;
  if(!x.text.trim())return;const o=S.poems.find(y=>y.id===x.id);delete x._new;
- if(o&&o.text===x.text&&o.title===x.title&&o.date===x.date&&(o.to||'')===x.to&&(o.author||'')===x.author&&!!o.fav===x.fav)return;upsert('poems',x)});
+ if(o&&o.text===x.text&&o.title===x.title&&o.date===x.date&&(o.to||'')===x.to&&(o.author||'')===x.author&&wasMine===x.mine&&!!o.fav===x.fav)return;upsert('poems',x)});
 $('poCopy').onclick=async()=>{const t=($('poTitle').value.trim()?$('poTitle').value.trim()+'\n\n':'')+$('poText').value.trim()+($('poAuthor').value.trim()?'\n— '+$('poAuthor').value.trim():'');try{await navigator.clipboard.writeText(t);toast('Poema copiado')}catch{toast('Não consegui copiar')}};
 $('poDel').onclick=()=>{const id=po.id;po=null;$('poDlg').close();drop('poems',id,'Poema excluído')};
 
