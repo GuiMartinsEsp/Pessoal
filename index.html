@@ -94,6 +94,7 @@ h2 span{flex:1}
 .dayr .dw small{font-weight:700;color:var(--mut);margin-inline-start:6px}
 .dayr .di{display:flex;gap:4px;color:var(--mut)}.dayr .di svg.i{width:16px;height:16px}
 .dayr .md{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.acc.cat{margin-top:10px}.cbk{padding:0 8px 8px}.cbk .book{background:var(--bg)}.cbk .book:first-child{margin-top:0}
 .dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 .tc{border-radius:24px;padding:14px;display:flex;flex-direction:column;gap:8px;text-align:start;min-height:168px;position:relative;overflow:hidden}
 .tc>small{font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;opacity:.92}
@@ -560,7 +561,7 @@ function renderBooks(){
  const G=new Map();for(const b of list){const c=(b.cat||'').trim()||'Outros';if(!G.has(c))G.set(c,[]);G.get(c).push(b)}
  const cats=[...G.keys()].sort((a,b)=>(a==='Outros')-(b==='Outros')||a.localeCompare(b,'pt-BR')),grp=G.size>1||!G.has('Outros');
  const card=b=>{const n=(b.notes||[]).length;return `<button class="book" data-bk="${b.id}"><span class="spine" style="--c:${b.color||hashC(b.title)}">${esc(initials(b.title))}</span><span class="w"><b>${esc(b.title)}</b><small>${esc(b.author||'Autor não informado')}</small><span class="nb">${esc(stLabel[b.status]||'')}${b.status==='lido'&&b.finished?' em '+parse(b.finished).toLocaleDateString('pt-BR',{month:'short',year:'numeric'}).replace('.',''):''}${n?` · ${n} ${n>1?'conhecimentos':'conhecimento'}`:''}${b.rating?` <span class="stars">${'★'.repeat(b.rating)}</span>`:''}</span></span></button>`};
- $('bkList').innerHTML=cats.map(c=>(grp?`<h2><span>${esc(c)}</span><small>${G.get(c).length}</small></h2>`:'')+G.get(c).map(card).join('')).join('')
+ $('bkList').innerHTML=(grp?cats.map(c=>`<details class="acc cat" data-acc="c:${esc(c)}"${openAcc.has('c:'+c)?' open':''}><summary><b>${esc(c)}</b><small>${G.get(c).length===1?'1 livro':G.get(c).length+' livros'}</small>${svg('M6 9l6 6 6-6')}</summary><div class="cbk">${G.get(c).map(card).join('')}</div></details>`).join(''):list.map(card).join(''))
   ||`<p class="empty" style="margin-top:14px">${B.length?'Nenhum livro aqui.':'Toque no + para adicionar um livro. Dentro dele você anota o que aprendeu, capítulo por capítulo.'}</p>`;
  $('bkTitles').innerHTML=B.map(b=>`<option value="${esc(b.title)}">`).join('');
  $('bkCats').innerHTML=[...new Set(B.map(b=>(b.cat||'').trim()).filter(Boolean))].sort().map(c=>`<option value="${esc(c)}">`).join('');
