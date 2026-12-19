@@ -41,7 +41,7 @@ header .wrap{padding-bottom:0}
 .top .sub{display:block;font-size:15px;font-weight:700;color:var(--mut);margin-top:2px}
 .ib{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1.5px solid var(--line);position:relative;color:var(--ink);flex:none}
 .ib .sd{position:absolute;right:5px;bottom:5px;width:9px;height:9px;border-radius:50%;background:#b8ab9c;border:2px solid var(--card)}.ib .sd.on{background:#5b9a5f}.ib .sd.err{background:var(--terra)}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:14px}
 .stats div{text-align:center;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:10px 4px}
 .stats b{display:block;font-family:var(--serif);font-size:24px;font-weight:700;line-height:1.1}
 .stats span{font-size:12.5px;font-weight:800;color:var(--mut)}
@@ -488,7 +488,7 @@ function renderHead(){
  if(tab==='diario'){const n=S.diary.length;sub=n===1?'1 entrada':`${n} entradas`;const m=today().slice(0,7);st=[[streak(),'dias seguidos'],[S.diary.filter(e=>e.date.startsWith(m)).length,'neste mês'],[S.diary.reduce((a,e)=>a+(e.media||[]).filter(x=>x.kind==='audio').length,0),'áudios']]}
  if(tab==='livros'){const y=today().slice(0,4),B=S.books,nn=B.reduce((a,b)=>a+(b.notes||[]).length,0);sub=B.filter(b=>b.status==='lendo').map(b=>b.title)[0];sub=sub?'Lendo agora: '+sub:'Sua estante e o que ficou de cada livro';st=[[B.filter(b=>b.status==='lido'&&(b.finished||'').startsWith(y)).length,'lidos em '+y],[B.filter(b=>b.status==='lendo').length,'lendo'],[nn,'conhecimentos']]}
  if(tab==='frases'){sub='O que vale a pena reler';st=[[S.quotes.length,'frases'],[S.quotes.filter(q=>q.fav).length,'favoritas'],[new Set(S.quotes.map(q=>(q.author||'').trim()).filter(Boolean)).size,'autores']]}
- if(tab==='poemas'){const M=S.poems.filter(x=>x.mine!==false);sub='Seus versos e os que te marcaram';st=[[M.length,M.length===1?'poema seu':'poemas seus'],[M.reduce((a,x)=>a+x.text.split('\n').filter(l=>l.trim()).length,0),'versos seus'],[S.poems.length-M.length,'de outros']]}
+ if(tab==='poemas'){const M=S.poems.filter(x=>x.mine!==false);sub='Seus versos e os que te marcaram';st=[[M.length,M.length===1?'poema seu':'poemas seus'],[S.poems.length-M.length,'de outros']]}
  $('subtitle').textContent=sub;$('kicker').textContent=tab==='diario'?parse(today()).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}):'Pessoal';$('stats').hidden=tab==='diario';
  $('stats').innerHTML=st.map(([v,l])=>`<div><b>${v}</b><span>${esc(l)}</span></div>`).join('');
  $('vDia').hidden=tab!=='diario';$('vLiv').hidden=tab!=='livros';$('vFra').hidden=tab!=='frases';$('vPoe').hidden=tab!=='poemas';
