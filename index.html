@@ -373,6 +373,7 @@ mark{background:#f3d9b8;color:#2e2420;border-radius:3px}
   <div class="shh"><h3 id="bT">Livro</h3><button type="button" class="x" data-close aria-label="Fechar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <label><span class="lbl">Título</span><input type="text" id="bTitle" autocomplete="off" placeholder="Nome do livro" style="font-size:19px;font-weight:800"></label>
   <label><span class="lbl">Autor</span><input type="text" id="bAuthor" autocomplete="off" placeholder="Quem escreveu"></label>
+  <label><span class="lbl">Categoria</span><input type="text" id="bCat" list="bkCats" autocomplete="off" placeholder="Ex.: Biografias"></label><datalist id="bkCats"></datalist>
   <div><span class="lbl">Status</span><div class="opts" id="bStatus"></div></div>
   <div id="bRateBox"><span class="lbl">Nota</span><div class="rate" id="bRate"></div></div>
   <div><span class="lbl" id="bNotesL">Conhecimentos</span>
@@ -486,7 +487,7 @@ function renderHead(){
  $('title').firstChild.nodeValue=T;
  let sub='',st=[];
  if(tab==='diario'){const n=S.diary.length;sub=n===1?'1 entrada':`${n} entradas`;const m=today().slice(0,7);st=[[streak(),'dias seguidos'],[S.diary.filter(e=>e.date.startsWith(m)).length,'neste mês'],[S.diary.reduce((a,e)=>a+(e.media||[]).filter(x=>x.kind==='audio').length,0),'áudios']]}
- if(tab==='livros'){const y=today().slice(0,4),B=S.books,nn=B.reduce((a,b)=>a+(b.notes||[]).length,0);sub=B.filter(b=>b.status==='lendo').map(b=>b.title)[0];sub=sub?'Lendo agora: '+sub:'Sua estante e o que ficou de cada livro';st=[[B.filter(b=>b.status==='lido'&&(b.finished||'').startsWith(y)).length,'lidos em '+y],[B.filter(b=>b.status==='lendo').length,'lendo'],[nn,'conhecimentos']]}
+ if(tab==='livros'){const y=today().slice(0,4),B=S.books,nn=B.reduce((a,b)=>a+(b.notes||[]).length,0);sub=B.filter(b=>b.status==='lendo').map(b=>b.title)[0];sub=sub?'Lendo agora: '+sub:'Sua estante e o que ficou de cada livro';st=[[B.filter(b=>b.status==='lido').length,'lidos'],[B.filter(b=>b.status==='quero').length,'quero ler'],[B.filter(b=>b.status==='lendo').length,'lendo']]}
  if(tab==='frases'){sub='O que vale a pena reler';st=[[S.quotes.length,'frases'],[S.quotes.filter(q=>q.fav).length,'favoritas'],[new Set(S.quotes.map(q=>(q.author||'').trim()).filter(Boolean)).size,'autores']]}
  if(tab==='poemas'){const M=S.poems.filter(x=>x.mine!==false);sub='Seus versos e os que te marcaram';st=[[M.length,M.length===1?'poema seu':'poemas seus'],[S.poems.length-M.length,'de outros']]}
  $('subtitle').textContent=sub;$('kicker').textContent=tab==='diario'?parse(today()).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}):'Pessoal';$('stats').hidden=tab==='diario';
@@ -556,9 +557,13 @@ function renderBooks(){
  $('bkChips').innerHTML=[['todos','Todos'],...STATUS].map(([k,l])=>`<button data-bkf="${k}" aria-pressed="${bkF===k}">${l}<small>${cnt(k)}</small></button>`).join('');
  const ord={lendo:0,quero:2,lido:1,parado:3};
  const list=B.filter(b=>bkF==='todos'||b.status===bkF).sort((a,b)=>(ord[a.status]-ord[b.status])||((b.finished||'').localeCompare(a.finished||''))||(b.updatedAt||0)-(a.updatedAt||0));
- $('bkList').innerHTML=list.map(b=>{const n=(b.notes||[]).length;return `<button class="book" data-bk="${b.id}"><span class="spine" style="--c:${b.color||hashC(b.title)}">${esc(initials(b.title))}</span><span class="w"><b>${esc(b.title)}</b><small>${esc(b.author||'Autor não informado')}</small><span class="nb">${esc(stLabel[b.status]||'')}${b.status==='lido'&&b.finished?' em '+parse(b.finished).toLocaleDateString('pt-BR',{month:'short',year:'numeric'}).replace('.',''):''}${n?` · ${n} ${n>1?'conhecimentos':'conhecimento'}`:''}${b.rating?` <span class="stars">${'★'.repeat(b.rating)}</span>`:''}</span></span></button>`}).join('')
+ const G=new Map();for(const b of list){const c=(b.cat||'').trim()||'Outros';if(!G.has(c))G.set(c,[]);G.get(c).push(b)}
+ const cats=[...G.keys()].sort((a,b)=>(a==='Outros')-(b==='Outros')||a.localeCompare(b,'pt-BR')),grp=G.size>1||!G.has('Outros');
+ const card=b=>{const n=(b.notes||[]).length;return `<button class="book" data-bk="${b.id}"><span class="spine" style="--c:${b.color||hashC(b.title)}">${esc(initials(b.title))}</span><span class="w"><b>${esc(b.title)}</b><small>${esc(b.author||'Autor não informado')}</small><span class="nb">${esc(stLabel[b.status]||'')}${b.status==='lido'&&b.finished?' em '+parse(b.finished).toLocaleDateString('pt-BR',{month:'short',year:'numeric'}).replace('.',''):''}${n?` · ${n} ${n>1?'conhecimentos':'conhecimento'}`:''}${b.rating?` <span class="stars">${'★'.repeat(b.rating)}</span>`:''}</span></span></button>`};
+ $('bkList').innerHTML=cats.map(c=>(grp?`<h2><span>${esc(c)}</span><small>${G.get(c).length}</small></h2>`:'')+G.get(c).map(card).join('')).join('')
   ||`<p class="empty" style="margin-top:14px">${B.length?'Nenhum livro aqui.':'Toque no + para adicionar um livro. Dentro dele você anota o que aprendeu, capítulo por capítulo.'}</p>`;
  $('bkTitles').innerHTML=B.map(b=>`<option value="${esc(b.title)}">`).join('');
+ $('bkCats').innerHTML=[...new Set(B.map(b=>(b.cat||'').trim()).filter(Boolean))].sort().map(c=>`<option value="${esc(c)}">`).join('');
 }
 function qDayPick(){const Q=S.quotes;if(!Q.length)return null;const fav=Q.filter(q=>q.fav),pool=fav.length>=3?fav:Q;return pool[(((dayNum(today())+qShift)%pool.length)+pool.length)%pool.length]}
 function by(q){return [q.author,q.source].filter(Boolean).map(esc).join(', ')}
@@ -779,11 +784,11 @@ function bkNotes(){const N=bk.notes||[];$('bNotesL').textContent=N.length?`Conhe
  $('bNotes').innerHTML=N.map(n=>`<div class="note"><p>${esc(n.text)}</p><div class="nf"><small>${n.page?'p. '+esc(n.page):''}</small><button type="button" data-nq="${n.id}">Virar frase</button><button type="button" class="rm" data-nrm="${n.id}">Apagar</button></div></div>`).join('')}
 function openBook(b){
  bk=b?JSON.parse(JSON.stringify(b)):{id:uid(),title:'',author:'',status:'lendo',rating:0,notes:[],createdAt:Date.now(),_new:1};
- $('bTitle').value=bk.title;$('bAuthor').value=bk.author||'';$('bNew').value='';$('bPage').value='';
+ $('bTitle').value=bk.title;$('bAuthor').value=bk.author||'';$('bCat').value=bk.cat||'';$('bNew').value='';$('bPage').value='';
  $('bT').textContent=bk._new?'Novo livro':'Livro';$('bDel').hidden=!!bk._new;
  bkStatus();bkRate();bkNotes();$('bkDlg').showModal();if(bk._new)setTimeout(()=>$('bTitle').focus(),80);
 }
-function bkPersist(){bk.title=$('bTitle').value.trim();bk.author=$('bAuthor').value.trim();if(!bk.title)return false;const o={...bk};delete o._new;upsert('books',o);bk._new=0;$('bDel').hidden=false;return true}
+function bkPersist(){bk.title=$('bTitle').value.trim();bk.author=$('bAuthor').value.trim();bk.cat=$('bCat').value.trim();if(!bk.title)return false;const o={...bk};delete o._new;upsert('books',o);bk._new=0;$('bDel').hidden=false;return true}
 $('bStatus').onclick=e=>{const b=e.target.closest('[data-st]');if(!b)return;bk.status=b.dataset.st;if(bk.status==='lido'&&!bk.finished)bk.finished=today();if(bk.status!=='lido')delete bk.finished;bkStatus()};
 $('bRate').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=+b.dataset.r;bk.rating=bk.rating===r?0:r;bkRate()};
 $('bAdd').onclick=()=>{const t=$('bNew').value.trim();if(!t){$('bNew').focus();return}
